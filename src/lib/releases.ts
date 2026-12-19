@@ -1,7 +1,12 @@
 // Where Dossier's releases are published, for the update check and its
 // notice (update-check.ts, the sidebar). Safe to use in the browser.
 
-export const RELEASES_REPOSITORY = "AienTech/dossier";
+const RELEASES_REPOSITORY = "AienTech/dossier";
+/** Resolves the GitHub owner/repo used for update checks (defaults to upstream unless overridden). */
+export function releasesRepository(override = process.env.DOSSIER_RELEASES_REPO): string {
+  const trimmed = override?.trim();
+  return trimmed && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(trimmed) ? trimmed : RELEASES_REPOSITORY;
+}
 /** The repository's page, for credits and support (the sidebar). */
 export const REPOSITORY_URL = `https://github.com/${RELEASES_REPOSITORY}`;
 /** The maintainer's Buy Me a Coffee page, for donations (the sidebar). */

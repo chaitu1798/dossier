@@ -55,6 +55,7 @@ describe("Settings → Job agent", () => {
     vi.mocked(moveRecurringSearch).mockResolvedValueOnce({ ok: true, data: [second, search] });
     await user.click(screen.getByRole("button", { name: "Move up: Data roles (search 2)" }));
     expect(moveRecurringSearch).toHaveBeenCalledWith({ id: "two", direction: "up" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Edit Data roles (search 1)" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Edit Data roles (search 1)" }));
     expect(screen.getByLabelText("What")).toHaveValue("Designer");
   });
@@ -134,6 +135,7 @@ describe("Settings → Job agent", () => {
     await user.click(screen.getByRole("button", { name: "Save search" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Not saved");
     expect(screen.getByLabelText("What")).toHaveValue("Data scientist NLP");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save search" })).toBeEnabled());
     vi.mocked(saveRecurringSearch).mockResolvedValueOnce({ ok: true, data: { ...search, query: { ...search.query, keywords: "Data scientist NLP" } } });
     await user.click(screen.getByRole("button", { name: "Save search" }));
     expect(saveRecurringSearch).toHaveBeenLastCalledWith(expect.objectContaining({ id: "one", query: expect.objectContaining({ keywords: "Data scientist NLP" }) }));

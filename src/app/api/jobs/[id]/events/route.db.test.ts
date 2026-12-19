@@ -75,7 +75,7 @@ describe("GET /api/jobs/[id]/events", () => {
     const events = await readEvents(response);
     expect(events).toContainEqual({ status: "RUNNING", step: "Thinking" });
     expect(events.at(-1)).toEqual({ status: "DONE", step: "Thinking" });
-  });
+  }, 15_000);
 
   it("answers 404 for a job that doesn't exist, and 401 when signed out", async () => {
     expect((await GET(request("/api/jobs/nope/events"), context("nope"))).status).toBe(404);

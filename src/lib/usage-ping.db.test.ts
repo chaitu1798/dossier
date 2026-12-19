@@ -26,7 +26,11 @@ vi.mock("@/lib/prisma", async () => {
   db.client = createTestClient();
   return { prisma: db.client };
 });
-const telemetry = vi.hoisted(() => ({ value: undefined as "on" | "off" | undefined, testUrl: undefined as string | undefined }));
+const telemetry = vi.hoisted(() => ({
+  value: undefined as "on" | "off" | undefined,
+  testUrl: undefined as string | undefined,
+  offline: undefined as "on" | "off" | undefined,
+}));
 vi.mock("@/lib/env", () => ({
   env: {
     get DOSSIER_TELEMETRY() {
@@ -34,6 +38,9 @@ vi.mock("@/lib/env", () => ({
     },
     get DOSSIER_USAGE_PING_TEST_URL() {
       return telemetry.testUrl;
+    },
+    get DOSSIER_OFFLINE_MODE() {
+      return telemetry.offline;
     },
   },
 }));
@@ -56,6 +63,7 @@ beforeEach(async () => {
   restart();
   telemetry.value = undefined;
   telemetry.testUrl = undefined;
+  telemetry.offline = undefined;
   vi.stubEnv("NODE_ENV", "production");
   await resetDatabase(prisma());
 });
@@ -92,6 +100,10 @@ describe("whether the usage ping goes (#172)", () => {
       expect(usagePingEnabled(answered("on"))).toBe(false);
       expect(askForUsagePing(unanswered)).toBe(false);
     }
+    vi.stubEnv("NODE_ENV", "production");
+    telemetry.offline = "on";
+    expect(usagePingEnabled(answered("on"))).toBe(false);
+    expect(askForUsagePing(unanswered)).toBe(false);
   });
 
   it("logs what it sends while it's on, how to answer while nobody has, and nothing once it's off", () => {

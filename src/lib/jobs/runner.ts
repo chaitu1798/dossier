@@ -249,8 +249,8 @@ async function execute(id: string, controller: AbortController): Promise<void> {
     });
     type = job.type;
     await notify(id);
-    // Job types register when their module loads; make sure they all have.
-    await import("./definitions");
+    // Job types register when their module loads; load only if this type isn't registered yet.
+    if (!state.definitions.has(job.type)) await import("./definitions");
     const definition = state.definitions.get(job.type);
     if (!definition) throw new Error(`No job type "${job.type}" is defined.`);
 

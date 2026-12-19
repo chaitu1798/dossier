@@ -3,9 +3,6 @@
   "tags": [
     "-lintignore"
   ],
-  "ignore": [
-    "design/**"
-  ],
   "workspaces": {
     ".": {
       "entry": [
@@ -14,14 +11,17 @@
         "docker/studio-proxy.mjs",
         "playwright.readme.config.ts",
         "e2e/setup.ts",
+        "e2e/fake-{ai,google,jobs}.mts",
         "e2e/readme-{images,video}.ts",
         "site/main.js",
-        "site/style.css",
-        "telemetry/src/server.ts",
-        "telemetry/vitest.config.mts"
+        "site/style.css"
       ],
       "ignoreDependencies": [
-        "@prisma/client"
+        "@prisma/client",
+        "server-only"
+      ],
+      "ignoreBinaries": [
+        "prepare-server"
       ]
     },
     "desktop": {
@@ -40,16 +40,6 @@
       ],
       "ignoreUnresolved": [
         "./server.js"
-      ]
-    },
-    "desktop/dev": {
-      "entry": [
-        "e2e/**/*.spec.ts",
-        "test/**/*.ts"
-      ],
-      "ignoreBinaries": [
-        "openssl",
-        "xdotool"
       ]
     }
   }

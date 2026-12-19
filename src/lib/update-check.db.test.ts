@@ -20,7 +20,11 @@ vi.mock("@/lib/prisma", async () => {
   db.client = createTestClient();
   return { prisma: db.client };
 });
-vi.mock("@/lib/env", () => ({ env: {} }));
+const mockEnv = vi.hoisted(() => ({
+  DOSSIER_OFFLINE_MODE: undefined as "on" | "off" | undefined,
+  DOSSIER_RELEASES_REPO: undefined as string | undefined,
+}));
+vi.mock("@/lib/env", () => ({ env: mockEnv }));
 
 const prisma = () => db.client!;
 const page = (version: string) => `https://github.com/AienTech/dossier/releases/tag/v${version}`;
@@ -35,6 +39,8 @@ const restart = () => delete (globalThis as { updateCheckDay?: string }).updateC
 
 beforeEach(async () => {
   restart();
+  mockEnv.DOSSIER_OFFLINE_MODE = undefined;
+  mockEnv.DOSSIER_RELEASES_REPO = undefined;
   await resetDatabase(prisma());
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -149,5 +155,21 @@ describe("the daily check", () => {
     restart();
     expect(await checkIfNewDay({ now: evening, runs: true, fetchImpl: offline })).toBe("skipped");
     expect(offline).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips GitHub when DOSSIER_OFFLINE_MODE is on, and honors DOSSIER_RELEASES_REPO", async () => {
+    const fetch = answer(200, { tag_name: "v2.0.0", html_url: "https://github.com/chaitu1798/dossier/releases/tag/v2.0.0" });
+    mockEnv.DOSSIER_RELEASES_REPO = "chaitu1798/dossier";
+    expect(await latestRelease(fetch)).toEqual({
+      version: "2.0.0",
+      url: "https://github.com/chaitu1798/dossier/releases/tag/v2.0.0",
+    });
+    expect(fetch).toHaveBeenCalledWith("https://api.github.com/repos/chaitu1798/dossier/releases/latest", expect.any(Object));
+
+    mockEnv.DOSSIER_OFFLINE_MODE = "on";
+    vi.stubEnv("NODE_ENV", "production");
+    expect(dailyCheckRuns()).toBe(false);
+    expect(await latestRelease(fetch)).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

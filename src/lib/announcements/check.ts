@@ -43,8 +43,9 @@ export function checkDue(feed: AnnouncementFeed | null, now: Date, development =
   return next <= now.getTime() || next > now.getTime() + MAX_WAIT_SECONDS * 1000;
 }
 
-/** Production servers ask; development servers only when pointed at a backend, and tests never do. */
+/** Production servers ask unless offline mode is on; development servers only when pointed at a backend, and tests never do. */
 export function checkRuns(): boolean {
+  if (env.DOSSIER_OFFLINE_MODE === "on") return false;
   return process.env.NODE_ENV === "production" || env.DOSSIER_API_URL !== undefined;
 }
 
@@ -89,6 +90,7 @@ type CheckOptions = { now?: Date; fetchImpl?: typeof fetch; current?: string; ba
  * saved before asking, so one that fails isn't tried again on every page.
  */
 export async function checkAnnouncements({ now = new Date(), fetchImpl = fetch, current = appVersion, base }: CheckOptions = {}): Promise<"checked" | "skipped" | "failed"> {
+  if (env.DOSSIER_OFFLINE_MODE === "on") return "skipped";
   // Set before anything async, so pages loading together don't ask twice.
   if (globalForCheck.announcementCheckRunning) return "skipped";
   globalForCheck.announcementCheckRunning = true;

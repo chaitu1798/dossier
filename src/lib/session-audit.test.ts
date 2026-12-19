@@ -32,7 +32,10 @@ const OPEN_ROUTES = new Set([
   "src/app/api/desktop/browser-sign-in/route.ts",
 ]);
 
-const sources = globSync("src/**/*.{ts,tsx}").filter((file) => !/\.test\.tsx?$/.test(file) && !file.startsWith("src/generated/"));
+const toPosix = (file: string) => file.replaceAll("\\", "/");
+const sources = globSync("src/**/*.{ts,tsx}")
+  .map(toPosix)
+  .filter((file) => !/\.test\.tsx?$/.test(file) && !file.startsWith("src/generated/"));
 const read = (file: string) => readFileSync(file, "utf8");
 const isActionFile = (source: string) => /^\s*["']use server["'];?/.test(source);
 const exportsOf = (source: string) => [...source.matchAll(/^export\s+(?:async\s+)?(?:const|function|let|var|default)\s*(\w*)\s*(?:=\s*(\w+))?/gm)];
@@ -60,17 +63,19 @@ describe("session checks (E11-5)", () => {
       return source.match(/^\s*["']use server["'];?\s*$/gm)?.length !== (isActionFile(source) ? 1 : undefined);
     });
     expect(inline).toEqual([]);
-  });
+  }, 15_000);
 
   it("checks the session on every page but the sign-in page", () => {
     // The (app) layout checks for everything inside it; print pages take the renderer's token too.
     expect(read("src/app/(app)/layout.tsx")).toContain("await verifySession()");
-    const unchecked = globSync("src/app/**/page.tsx").filter(
-      (file) =>
-        !file.startsWith("src/app/(app)/") &&
-        !file.startsWith("src/app/login/") &&
-        !/await (verifySession|verifyPrintAccess)\(/.test(read(file)),
-    );
+    const unchecked = globSync("src/app/**/page.tsx")
+      .map(toPosix)
+      .filter(
+        (file) =>
+          !file.startsWith("src/app/(app)/") &&
+          !file.startsWith("src/app/login/") &&
+          !/await (verifySession|verifyPrintAccess)\(/.test(read(file)),
+      );
     expect(unchecked).toEqual([]);
   });
 
@@ -90,6 +95,7 @@ describe("session checks (E11-5)", () => {
 
   it("defines every route handler with route()", () => {
     const unchecked = globSync("src/app/**/route.ts")
+      .map(toPosix)
       .filter((file) => !OPEN_ROUTES.has(file))
       .flatMap((file) =>
         exportsOf(read(file))

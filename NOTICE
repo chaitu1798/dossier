@@ -1,0 +1,30 @@
+Dossier (Independent Derivative Distribution)
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only).
+See LICENSE for the full license text.
+
+Upstream Provenance & Attribution
+---------------------------------
+This repository is an independent fork and maintained derivative of:
+  Dossier by AienTech (https://github.com/AienTech/dossier)
+  Base upstream release: v1.16.0 (commit 4810ce9)
+
+Original upstream authors and contributors (per Git commit history):
+  - Alien <hi@aien.me>
+  - Nilu <nilu.shahmoradi@gmail.com>
+  - Ali Hassan <alih.qureshi@hotmail.com>
+
+Bundled Assets & Third-Party Notices
+------------------------------------
+- Bundled fonts in src/fonts/ are licensed under the SIL Open Font License 1.1
+  (see src/fonts/README.md and each family's OFL.txt).
+- Third-party npm dependencies remain under their respective open-source licenses
+  (MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, MPL-2.0, EPL-2.0, etc.).
+- Official upstream marks, community links (Discord, Buy Me a Coffee), and
+  upstream-hosted backends (api.dossier.aien.me, telemetry.dossier.aien.me)
+  belong to the upstream project; independent deployments may disable external
+  project services via DOSSIER_OFFLINE_MODE=on and configure DOSSIER_RELEASES_REPO.
+
+Modifications in This Derivative
+--------------------------------
+All modifications made in this independent repository are recorded in Git history
+and summarized in CHANGELOG.md, and are licensed under AGPL-3.0-only.

@@ -33,10 +33,18 @@ describe("parseEnv", () => {
   it("accepts the required variables and fills in defaults", () => {
     expect(parseEnv(valid)).toEqual({
       ...valid,
-      DOSSIER_DATA_DIR: "/data",
+      DOSSIER_DATA_DIR: path.resolve("/data"),
       DOSSIER_BACKUP_RETENTION_DAYS: 14,
       DOSSIER_TELEMETRY: undefined,
     });
+  });
+
+  it("reads offline mode and custom releases repository", () => {
+    expect(parseEnv({ ...valid, DOSSIER_OFFLINE_MODE: " ON " }).DOSSIER_OFFLINE_MODE).toBe("on");
+    expect(parseEnv({ ...valid, DOSSIER_OFFLINE_MODE: "off" }).DOSSIER_OFFLINE_MODE).toBe("off");
+    expect(problems({ ...valid, DOSSIER_OFFLINE_MODE: "yes" })).toEqual(['DOSSIER_OFFLINE_MODE must be on or off (got "yes").']);
+    expect(parseEnv({ ...valid, DOSSIER_RELEASES_REPO: " chaitu1798/dossier " }).DOSSIER_RELEASES_REPO).toBe("chaitu1798/dossier");
+    expect(problems({ ...valid, DOSSIER_RELEASES_REPO: "not-a-repo" })).toEqual(["DOSSIER_RELEASES_REPO must be in owner/repo format."]);
   });
 
   it("reads whether the usage ping is on", () => {
@@ -59,7 +67,7 @@ describe("parseEnv", () => {
       DOSSIER_AI_KEY: "sk-test",
     });
     expect(env).toMatchObject({
-      DOSSIER_DATA_DIR: "/srv/dossier",
+      DOSSIER_DATA_DIR: path.resolve("/srv/dossier"),
       DOSSIER_BACKUP_RETENTION_DAYS: 30,
       DOSSIER_AI_PROVIDER: "local",
       DOSSIER_AI_URL: "http://ollama:11434",
@@ -82,7 +90,7 @@ describe("parseEnv", () => {
   it("treats empty values as unset", () => {
     const env = parseEnv({ ...valid, DOSSIER_AI_KEY: "", DOSSIER_DATA_DIR: " " });
     expect(env.DOSSIER_AI_KEY).toBeUndefined();
-    expect(env.DOSSIER_DATA_DIR).toBe("/data");
+    expect(env.DOSSIER_DATA_DIR).toBe(path.resolve("/data"));
     expect(problems({ ...valid, DOSSIER_PASSWORD: "" })).toEqual([
       expect.stringMatching(/^DOSSIER_PASSWORD is not set\./),
     ]);

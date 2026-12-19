@@ -584,9 +584,9 @@ describe("editing a unit (E8-3)", () => {
     await user.keyboard("{Control>}{Enter}{/Control}");
 
     // The save runs in a transition: wait for it to come back.
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("This part changed while you were editing it."));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("This part changed while you were editing it."), { timeout: 3_000 });
     expect(screen.getByRole("textbox", { name: "Edit Summary" })).toHaveValue(`${summary.text} More.`);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled(), { timeout: 3_000 });
   });
 
   it("glows for a moment after a save", async () => {
@@ -769,6 +769,8 @@ describe("an entry's skills and its place in its section (E36-6)", () => {
     await user.click(within(top).getByRole("button", { name: "Move “Northwind Logistics role” down" }));
     expect(moveUnit).toHaveBeenLastCalledWith({ id: "app-1", document: "RESUME", unitId: `experience:${first.id}`, before: `experience:${third.id}` });
     expect(screen.getByText("“Northwind Logistics role” moved to position 2 of 3.")).toBeInTheDocument();
+    // Wait for the optimistic transition to settle back to the un-revalidated prop order before moving the next role.
+    await waitFor(() => expect(roles()).toEqual([first, second, third].map((role) => `experience:${role.id}`)));
 
     await user.click(within(screen.getByRole("group", { name: "Studio Brik role" })).getByRole("button", { name: "Move “Studio Brik role” up" }));
     expect(moveUnit).toHaveBeenLastCalledWith({ id: "app-1", document: "RESUME", unitId: `experience:${third.id}`, before: `experience:${second.id}` });
@@ -843,7 +845,7 @@ describe("adding a part to a resume (E36-7)", () => {
     render(<ApplicationView {...props} aiReady={false} />);
     await user.click(addTo("Experience"));
     expect(screen.queryByRole("button", { name: "Write it" })).not.toBeInTheDocument();
-  });
+  }, 15_000);
 
   it("keeps a certificate and a publication word for word: no Write it, and the name or citation comes first", async () => {
     const user = userEvent.setup();

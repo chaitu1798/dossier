@@ -109,6 +109,7 @@ type ReadOptions = { now?: Date; fetchImpl?: typeof fetch; base?: string; force?
  * so a backend that fails isn't asked on every page.
  */
 export async function readCatalog({ now = new Date(), fetchImpl = fetch, base = env.DOSSIER_API_URL ?? API_URL, force = false, db = prisma }: ReadOptions = {}): Promise<"read" | "same" | "skipped" | "failed"> {
+  if (env.DOSSIER_OFFLINE_MODE === "on") return "skipped";
   if (!checkRuns() && !force) return "skipped";
   // Pages loading together share one read.
   if (globalForCatalog.catalogReading) return (await globalForCatalog.catalogReading) as "read";

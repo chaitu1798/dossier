@@ -14,7 +14,10 @@ vi.mock("@/lib/prisma", async () => {
   db.client = createTestClient();
   return { prisma: db.client };
 });
-const config = vi.hoisted(() => ({ DOSSIER_API_URL: undefined as string | undefined }));
+const config = vi.hoisted(() => ({
+  DOSSIER_API_URL: undefined as string | undefined,
+  DOSSIER_OFFLINE_MODE: undefined as "on" | "off" | undefined,
+}));
 vi.mock("@/lib/env", () => ({ env: config }));
 const log = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/log", () => ({ logServerError: log }));
@@ -51,6 +54,7 @@ const stored = async () => (await loadSettings()).announcementFeed;
 
 beforeEach(async () => {
   config.DOSSIER_API_URL = undefined;
+  config.DOSSIER_OFFLINE_MODE = undefined;
   log.mockClear();
   await resetDatabase(prisma());
 });
@@ -96,6 +100,8 @@ describe("checkRuns", () => {
     config.DOSSIER_API_URL = undefined;
     vi.stubEnv("NODE_ENV", "production");
     expect(checkRuns()).toBe(true);
+    config.DOSSIER_OFFLINE_MODE = "on";
+    expect(checkRuns()).toBe(false);
   });
 });
 

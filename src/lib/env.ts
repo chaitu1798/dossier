@@ -88,6 +88,24 @@ const schema = z.object({
       .toLowerCase()
       .pipe(z.enum(["on", "off"], { error: (issue) => `DOSSIER_TELEMETRY must be on or off (got "${String(issue.input)}").` })),
   ),
+  // Independent / air-gapped operation: when "on", skips all outbound
+  // project-backend calls (update checks, announcements, portal catalog, telemetry).
+  DOSSIER_OFFLINE_MODE: optional(
+    z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.enum(["on", "off"], { error: (issue) => `DOSSIER_OFFLINE_MODE must be on or off (got "${String(issue.input)}").` })),
+  ),
+  // Optional GitHub "owner/repo" override for release/update checks in forks.
+  DOSSIER_RELEASES_REPO: optional(
+    z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, {
+        error: "DOSSIER_RELEASES_REPO must be in owner/repo format.",
+      }),
+  ),
   DOSSIER_AI_PROVIDER: optional(
     z.enum(AI_PROVIDERS, {
       error: (issue) =>

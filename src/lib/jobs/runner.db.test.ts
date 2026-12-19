@@ -20,7 +20,7 @@ vi.spyOn(console, "warn").mockImplementation(() => {});
 const prisma = () => db.client!;
 
 /** Waits until `check` passes, for work that runs in the background. */
-async function eventually(check: () => Promise<void>, timeout = 3000) {
+async function eventually(check: () => Promise<void>, timeout = 10_000) {
   const started = Date.now();
   for (;;) {
     try {

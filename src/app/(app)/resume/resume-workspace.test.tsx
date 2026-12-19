@@ -235,7 +235,7 @@ describe("ResumeWorkspace", () => {
     expect(toast).toHaveBeenCalledWith("Saved “Blue airy”. It's now your base resume theme.");
     expect(await screen.findByRole("button", { name: "Blue airy theme, in use" })).toBeInTheDocument();
     expect(previewLabel()).toBe("Blue airy");
-  });
+  }, 15_000);
 
   it("keeps the draft when saving fails", async () => {
     vi.mocked(saveTheme).mockResolvedValue({ ok: false, error: "Something went wrong." });

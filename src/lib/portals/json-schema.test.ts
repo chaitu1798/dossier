@@ -6,7 +6,7 @@ import { PORTAL_SCHEMA_FILE, portalJsonSchema } from "./json-schema";
 
 describe("the portal config JSON Schema", () => {
   it("is what portal-config.schema.json holds (run `yarn portal-schema` after changing the format)", () => {
-    expect(readFileSync(PORTAL_SCHEMA_FILE, "utf8")).toBe(portalJsonSchema());
+    expect(readFileSync(PORTAL_SCHEMA_FILE, "utf8").replaceAll("\r\n", "\n")).toBe(portalJsonSchema());
   });
 
   it("refuses unknown fields, as the format does", () => {

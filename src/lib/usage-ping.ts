@@ -53,8 +53,8 @@ export function usagePingChoice(
   return { choice: null, source: null };
 }
 
-/** Only production servers ever send it or ask; development servers and tests never do. */
-const sendsFromHere = () => process.env.NODE_ENV === "production";
+/** Only production servers when offline mode is off ever send it or ask; development servers and tests never do. */
+const sendsFromHere = () => process.env.NODE_ENV === "production" && env.DOSSIER_OFFLINE_MODE !== "on";
 
 /** Whether this server sends the ping: in production, after a yes. */
 export function usagePingEnabled(settings: Pick<SettingsData, "usagePingChoice" | "usagePingChoiceText">): boolean {
