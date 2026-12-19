@@ -22,4 +22,8 @@ Upstream release history (`v1.0.0` through `v1.16.0`) is preserved in Git tags f
 - `src/lib/session-audit.test.ts`, `src/lib/portals/json-schema.test.ts`, `src/lib/env.test.ts`: Fixed Windows path-separator, CRLF line-ending, and `path.resolve` test portability issues.
 - `src/lib/agent/run.db.test.ts`: Fixed timezone-dependent assertion by setting `browserTimeZone: "UTC"` in the test fixture.
 - `src/lib/jobs/runner.db.test.ts`, `src/app/api/jobs/[id]/events/route.db.test.ts`, `src/app/(app)/settings/agent-section.test.tsx`, `src/app/(app)/applications/[id]/application-view.test.tsx`, `src/app/(app)/resume/resume-workspace.test.tsx`: Resolved React 19 `useTransition`/`useOptimistic` timing races and cold-import timeouts.
-- Companion wrapper `e:\dossier\desktop\src\config.ts`: Removed hardcoded `E:\dossier` fallbacks in packaged mode and ensured `compose.yml` syncs on upgrades.
+- Companion wrapper `e:\dossier\desktop\src\config.ts` & `build\installer.nsh`: Removed hardcoded `E:\dossier` fallbacks in packaged mode, ensured `compose.yml` syncs on upgrades, and aligned `%APPDATA%\dossier-desktop` userData notices across JSDoc and the NSIS uninstaller.
+
+### Security
+- `yarn.lock` (`e:\dossier\repo`) & `package-lock.json` (`e:\dossier\desktop`): Upgraded `cross-spawn` (`7.0.6` -> `7.1.2`) and `semver` (`6.3.1` -> `6.3.2`, `7.8.5` -> `7.8.6`) to eliminate all critical and non-breaking moderate/high advisories.
+- Added Phase 7 production validation reports under `docs/` (`PHASE_7_REPORT.md`, `POSTGRESQL_TEST_REPORT.md`, `E2E_TEST_REPORT.md`, `DEPENDENCY_REMEDIATION.md`, `WINDOWS_INSTALLER_VALIDATION.md`, `RELEASE_CHECKLIST.md`).

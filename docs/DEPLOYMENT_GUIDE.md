@@ -65,7 +65,7 @@ node .next/standalone/server.js
 ## 4. Option C: Desktop Apps
 
 - **Official Docker-Free Desktop (`e:\dossier\repo\desktop`)**: Packages standalone Next.js + SQLite + Electron 45 Chromium (`yarn package:windows` / `yarn package:linux` after `prepare-server`).
-- **Legacy Docker Desktop Wrapper (`e:\dossier\desktop`)**: Installer built at `e:\dossier\desktop\release\Dossier-Setup-x64.exe` (`v1.16.0`); requires Docker Desktop installed on Windows.
+- **Legacy Docker Desktop Wrapper (`e:\dossier\desktop`)**: NSIS installer at `e:\dossier\desktop\release\Dossier-Setup-x64.exe` (`v1.16.0`, verified with `SHA256SUMS.txt`); stores runtime `.env` and `compose.yml` in `%APPDATA%\dossier-desktop\dossier-runtime\` (preserved across upgrades and uninstalls) and requires Docker Desktop (`com.docker.service`) running on Windows. When launching `Dossier.exe` from developer shells that export `ELECTRON_RUN_AS_NODE=1`, clear that variable first.
 
 ## 5. CI/CD Workflow (Independent GitHub Actions)
 
